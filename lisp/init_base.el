@@ -43,10 +43,7 @@
 ;; 禁止鼠标自动滚动（避免滚动时重新 fontify）
 (setq mouse-wheel-progressive-speed nil)
 
-;; Native Compilation 设置 (Emacs 29+)
-(when (fboundp 'native-comp-available-p)
-  (setq native-comp-async-report-warnings-errors 'silent)
-  (setq native-comp-jit-compilation t))
+;; Native Comp 设置见 early-init.el（此处不重复）
 
 ;; 减少自动保存频率
 (setq auto-save-interval 500
@@ -115,13 +112,12 @@
   (completion-show-help nil)
   (completion-cycle-threshold nil)
   (minibuffer-depth-indicate-mode t)
-  (minibuffer-eldef-shorten-default t)
   (minibuffer-electric-default-mode t)
   (minibuffer-follows-selected-frame nil)
   (completion-ignore-case t)
   (read-buffer-completion-ignore-case t)
   (read-file-name-completion-ignore-case t)
-  (completion-category-overrides '((buffer (styles . (flex)))))
+  ;; completion-category-overrides 集中维护在 init_ivy (orderless)，勿在此重复
   )
 
 ;; UTF-8 everywhere

@@ -12,17 +12,18 @@
 (setq package-archives '(("gnu" . "https://mirrors.ustc.edu.cn/elpa/gnu/")
                          ("melpa" . "https://mirrors.ustc.edu.cn/elpa/melpa/")
                          ("nongnu" . "https://mirrors.ustc.edu.cn/elpa/nongnu/")))
+;; 启用 package-quickstart：已安装包元数据会被缓存（no-littering 重定向到
+;; var/package-quickstart.el），package-initialize 从"全量扫描 elpa/"变成
+;; "加载缓存"，明显减少启动耗时。装/删包时 Emacs 会自动刷新缓存。
+(setq package-quickstart t)
 (package-initialize)
 
 ;; use-package 编译时设置
 (eval-when-compile
   (require 'use-package))
 
-;; 让 use-package 默认 defer 以减少启动加载
-(setq use-package-always-defer nil
-      use-package-always-ensure nil
-      use-package-expand-minimally nil
-      use-package-enable-imenu-support t)
+;; use-package 默认值已足够：本配置各包均显式写明 :defer
+(setq use-package-enable-imenu-support t)
 
 ;; Keep ~/.emacs.d/ clean.
 (use-package no-littering
@@ -50,6 +51,5 @@
 ;; ============================================================
 (add-hook 'emacs-startup-hook
           (lambda ()
-            (message "Emacs ready in %.2f seconds with %d GCs"
-					 (float-time (time-subtract after-init-time before-init-time))
-                     gcs-done)))
+            (message "Emacs ready in %s with %d GCs"
+                     (emacs-init-time) gcs-done)))

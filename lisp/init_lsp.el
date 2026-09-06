@@ -37,7 +37,7 @@
 ;; eglot
 ;;Language Server (eglot - builtin since v29)
 (use-package eglot
-  :ensure t
+  :ensure nil  ;; built-in since Emacs 29
   ;; 使用 prog-mode-hook，空闲 0.3 秒后再启动 eglot
   ;; 避免打开文件时立即触发 LSP 导致窗口切换
   :hook
@@ -63,7 +63,7 @@
 
 ;; Enable Code Folding
 (use-package hideshow
-  :ensure t
+  :ensure nil  ;; built-in
   :defer t
   :hook (prog-mode . hs-minor-mode)
   )
@@ -129,8 +129,9 @@
          ("C-M-\\" . format-all-region)
          ))
 
-;; flymake shortcuts
-(global-set-key (kbd "M-n") #'flymake-goto-next-error)
-(global-set-key (kbd "M-p") #'flymake-goto-prev-error)
+;; flymake 错误跳转：只绑定到 prog-mode-map（而非全局），
+;; 避免劫持 M-n/M-p 在 minibuffer 历史、occur/grep、eww 等上下文里的原有用途
+(define-key prog-mode-map (kbd "M-n") #'flymake-goto-next-error)
+(define-key prog-mode-map (kbd "M-p") #'flymake-goto-prev-error)
 
 (provide 'init_lsp)

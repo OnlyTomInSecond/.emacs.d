@@ -20,6 +20,6 @@
   (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1)
   :config
   (setq magit-refresh-status-buffer nil
-        magit-section-visibility-indicator nil))
+        magit-section-visibility-indicators nil))
 
 (provide 'init_tools)

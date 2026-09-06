@@ -3,3 +3,4 @@ eln-cache/
 var/
 tree-sitter/
 custom.el
+*.elc

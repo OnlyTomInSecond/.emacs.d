@@ -28,6 +28,8 @@
   :custom
   (completion-styles '(orderless basic))
   (completion-category-defaults nil)
+  ;; completion-category-overrides 在此集中维护；
+  ;; buffer 类别不覆盖，默认走上面的 completion-styles (orderless basic)
   (completion-category-overrides '((file (styles partial-completion))))
   )
 
