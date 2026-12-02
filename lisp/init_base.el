@@ -10,11 +10,14 @@
 (setq use-dialog-box nil
       use-file-dialog nil)
 
-;; 相对行号 —— 启动后空闲 1 秒再启用，避免启动时大量 font-lock 开销
+;; 相对行号 —— 启动后空闲 0.5 秒再启用，避免启动时大量 font-lock 开销。
+;; `display-line-numbers-type' 定义在 display-line-numbers.el，这里声明一下，
+;; 免得加载时提示 "assignment to free variable"。
+(defvar display-line-numbers-type)
 (run-with-idle-timer 0.5 nil
-					 (lambda ()
-					   (setq display-line-numbers-type 'relative)
-					   (global-display-line-numbers-mode 1)))
+                     (lambda ()
+                       (setq display-line-numbers-type 'relative)
+                       (global-display-line-numbers-mode 1)))
 
 ;; No ToolTip under mouse, just display in minibuffer
 (tooltip-mode -1)
@@ -65,7 +68,9 @@
   :defer t
   :config
   (setq-default tab-width 4)
-  (set-frame-font (font-spec :family "Monospace" :size 16))
+  ;; 字体只在 GUI 下有意义；batch/终端里调用只会报错。
+  (when (display-graphic-p)
+    (set-frame-font (font-spec :family "Monospace" :size 16)))
   :custom
   ;; TAB cycle if there are only few candidates
   ;; (completion-cycle-threshold 3)
@@ -74,9 +79,7 @@
   ;; Try `cape-dict' as an alternative.
   (tab-always-indent 'complete)
   (text-mode-ispell-word-completion nil)
-  ;; No blinking cursor。
-  ;; 注意不能写 (blink-cursor-mode 0)：`custom-set-minor-mode' 用的是
-  ;; (if value 1 0)，而 0 在 Lisp 里是真值，于是 0 反而会把光标闪烁打开。
+  ;; No blinking cursor
   (blink-cursor-mode nil)
 
   ;; Disable auto vertical scroll for tall lines

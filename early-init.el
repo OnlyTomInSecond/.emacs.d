@@ -10,12 +10,11 @@
       gc-cons-percentage 0.6)
 
 ;; 阻止 Emacs 在启动时自动加载 package.el
-;; init.el 中会手动调用 package-initialize
+;; init.el 中会手动调用 package-activate-all
 (setq package-enable-at-startup nil)
 
 ;; 阻止 Emacs 启动画面/帮助画面
 (setq inhibit-startup-screen t
-      inhibit-startup-message t
       inhibit-splash-screen t
       inhibit-default-init t
       inhibit-x-resources t)
@@ -33,16 +32,22 @@
 (defvar my--early-init-file-name-handler-alist file-name-handler-alist)
 (setq file-name-handler-alist nil)
 
-;; Native Comp 设置：抑制烦人的警告
-(when (fboundp 'native-comp-available-p)
-  (setq native-comp-async-report-warnings-errors nil
-        native-comp-jit-compilation t))
+;; Native Comp 设置：抑制烦人的警告。
+;; `native-comp-async-report-warnings-errors' 属于 comp-run.el，启动时并不存在，
+;; 所以放进 eval-after-load（异步编译本来就在启动之后才发生），避免
+;; "assignment to free variable" 警告，也避免为了 setq 一个变量而 require 编译链。
+(defvar native-comp-async-report-warnings-errors)
+(with-eval-after-load 'comp-run
+  (setq native-comp-async-report-warnings-errors nil))
 
-;; URL 连接设置：减少 HTTPS 安全检查延迟 (仅 ELPA 镜像使用)
-(eval-when-compile
-  (require 'url))
-(setq url-gateway-method 'native
-      url-queue-timeout 30)
+;; URL 连接设置：减少 HTTPS 安全检查延迟（仅 ELPA 镜像使用）。
+;; url-gateway-method 定义在 url-vars.el，同样用 eval-after-load 延后设置，
+;; 这样不必在启动时 require url（会连带 eieio/auth-source 约 50ms）。
+(defvar url-gateway-method)
+(defvar url-queue-timeout)
+(with-eval-after-load 'url-vars
+  (setq url-gateway-method 'native
+        url-queue-timeout 30))
 
 ;; 在启动完成后恢复关键变量
 (add-hook 'emacs-startup-hook
