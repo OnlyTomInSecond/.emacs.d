@@ -6,11 +6,18 @@
   :bind-keymap ("C-c p" . projectile-command-map)
   :hook (after-init . projectile-mode)
   :custom
-  (projectile-completion-system 'auto)
-  (projectile-mode-line '(:eval (format " [%s]" (projectile-project-name))))
+  ;; 新版 projectile 用 `completing-read'（配 vertico/consult）走 'default，
+  ;; 'auto 这个取值已废弃（会触发 warning）。
+  (projectile-completion-system 'default)
+  ;; 旧版的 `projectile-mode-line' 变量早已移除；现在通过
+  ;; `projectile-mode-line-function' 定制 mode-line 内容。
+  (projectile-mode-line-function
+   (lambda ()
+     (let ((name (projectile-project-name)))
+       (unless (string= name "-")
+         (format " [%s]" name)))))
   ;; (projectile-project-search-path '("~/projects" "~/dev"))
   )
-  ;; 根据实际情况修改上面的搜索路径
 
 (use-package magit
   :ensure t

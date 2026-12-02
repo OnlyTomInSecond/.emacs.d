@@ -16,9 +16,10 @@
   (corfu-preselect 'insert)      ;; Preselect the prompt
   (corfu-on-exact-match nil)     ;; Configure handling of exact matches
 
-  :init
-  (global-corfu-mode)
-  )
+  ;; `global-corfu-mode' 是 autoload 的：写在 :init 里会在 corfu 尚未加载时执行，
+  ;; 直接 void-function，必须放到 :config。
+  :config
+  (global-corfu-mode 1))
 
 ;; Use Dabbrev with Corfu!
 (use-package dabbrev
@@ -103,7 +104,10 @@
   :config
   (setq treesit-auto-langs '(c cpp cmake python elisp java rust))
   (setq c-ts-mode-indent-style 'linux)
-  (setq c-ts-mode-indent-offset 4)
+  ;; Emacs 31 起 `c-ts-mode-indent-offset' 更名为 `c-ts-indent-offset'
+  (if (boundp 'c-ts-indent-offset)
+      (setq c-ts-indent-offset 4)
+    (setq c-ts-mode-indent-offset 4))
   (setq treesit-font-lock-level 4)
   (treesit-auto-add-to-auto-mode-alist 'all)
   :custom

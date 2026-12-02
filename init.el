@@ -12,10 +12,19 @@
 (setq package-archives '(("gnu" . "https://mirrors.ustc.edu.cn/elpa/gnu/")
                          ("melpa" . "https://mirrors.ustc.edu.cn/elpa/melpa/")
                          ("nongnu" . "https://mirrors.ustc.edu.cn/elpa/nongnu/")))
-;; 启用 package-quickstart：已安装包元数据会被缓存（no-littering 重定向到
-;; var/package-quickstart.el），package-initialize 从"全量扫描 elpa/"变成
-;; "加载缓存"，明显减少启动耗时。装/删包时 Emacs 会自动刷新缓存。
-(setq package-quickstart t)
+;; 启用 package-quickstart：已安装包元数据会被缓存，package-initialize 从
+;; "全量扫描 elpa/ + 解析 808 条 archive-contents"变成"加载一个缓存文件"。
+;; 装/删包时 Emacs 会自动刷新缓存。
+;;
+;; 必须在 package-initialize 之前显式指定缓存文件：Emacs 29+ 的默认值是
+;; ~/.emacs.d/package-quickstart.el（`locate-user-emacs-file'），而
+;; no-littering（它把默认值重定向到 var/package-quickstart.el）要等到下面的
+;; (require 'no-littering) 才加载，那时 package-initialize 早已执行完。
+;; 结果就是读到了根目录下那份过期缓存——里面只有 no-littering 的 autoload，
+;; 于是其余包全都没注册：dracula 找不到主题文件、global-corfu-mode 未定义。
+(setq package-quickstart t
+      package-quickstart-file (expand-file-name "var/package-quickstart.el"
+                                                user-emacs-directory))
 (package-initialize)
 
 ;; use-package 编译时设置

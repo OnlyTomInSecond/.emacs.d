@@ -74,8 +74,10 @@
   ;; Try `cape-dict' as an alternative.
   (tab-always-indent 'complete)
   (text-mode-ispell-word-completion nil)
-  ;; No blinking cursor
-  (blink-cursor-mode 0)
+  ;; No blinking cursor。
+  ;; 注意不能写 (blink-cursor-mode 0)：`custom-set-minor-mode' 用的是
+  ;; (if value 1 0)，而 0 在 Lisp 里是真值，于是 0 反而会把光标闪烁打开。
+  (blink-cursor-mode nil)
 
   ;; Disable auto vertical scroll for tall lines
   (auto-window-vscroll nil)
