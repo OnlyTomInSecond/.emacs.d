@@ -16,7 +16,7 @@
 (defvar display-line-numbers-type)
 (run-with-idle-timer 0.5 nil
                      (lambda ()
-                       (setq display-line-numbers-type 'relative)
+                       ;; (setq display-line-numbers-type 'relative)
                        (global-display-line-numbers-mode 1)))
 
 ;; No ToolTip under mouse, just display in minibuffer

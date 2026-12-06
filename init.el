@@ -32,14 +32,14 @@
 ;;    （8.5ms）和 package--build-compatibility-table（18ms），并连带 require
 ;;    package.el -> eieio -> auth-source -> url-parse（约 80ms）。这些数据只在
 ;;    安装/升级包时才需要，交给 package.el 的 autoload 按需加载即可。
+;;
+;; var/ 目录在全新机器上不存在，而装包后 `package--quickstart-maybe-refresh'
+;; 会往里写缓存，所以先建出来（no-littering 也要等它被装完才会创建）。
 (setq package-quickstart t
       package-quickstart-file (expand-file-name "var/package-quickstart.el"
                                                 user-emacs-directory))
+(make-directory (file-name-directory package-quickstart-file) t)
 (package-activate-all)
-
-;; Keep ~/.emacs.d/ clean。尽快加载：把 backup / auto-save / 各类 state 文件
-;; 重定向到 var/ 与 etc/。
-(require 'no-littering)
 
 ;; 禁用 custom-file，避免 Customize 接口意外覆盖配置
 (setq custom-file nil)
@@ -51,9 +51,21 @@
   (require 'use-package))
 
 (setq use-package-enable-imenu-support t)
-;; 所有 `:ensure t' 退化为"已安装就当它存在"的空操作：配置启动时不该去
-;; require package.el 判断/安装包（那是 M-x package-install 的事）。
-(setq use-package-ensure-function #'ignore)
+
+;; `:ensure t' 需要一个能真正装包的 `use-package-ensure-function'（默认值就是
+;; `use-package-ensure-elpa'）。它所在的 use-package-ensure.el 不是预加载的，
+;; 而 `use-package' 宏展开后生成的是运行期调用 `(use-package-ensure-elpa ...)'，
+;; 所以这里必须显式 require，否则 `:ensure' 会 void-function、包永远装不上。
+;; 该文件只 require cl-lib / use-package-core，package.el 仍在真正安装时才加载。
+(require 'use-package-ensure)
+
+;; Keep ~/.emacs.d/ clean。尽快加载：把 backup / auto-save / 各类 state 文件
+;; 重定向到 var/ 与 etc/。
+;;
+;; 用 `use-package ... :ensure' 而不是 `require'：全新机器上 elpa/ 是空的，
+;; 裸 `require' 会直接 "Cannot open load file: no-littering" 中断启动，也就
+;; 没机会走到后面各个 :ensure。
+(use-package no-littering :ensure t)
 
 (add-to-list 'load-path (expand-file-name "lisp/" user-emacs-directory))
 
